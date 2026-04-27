@@ -1,5 +1,5 @@
 {
-  "name": "level51/cliu",
+  "name": "@level51/cliu",
   "description": "Command-Line Interface Utils",
   "version": "1.0.0",
   "type": "module",
