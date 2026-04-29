@@ -9,6 +9,7 @@ import { args } from './lib';
 type BootConfig = {
   appName: string;
   basePath: string;
+  beforeBoot?: () => Promise<void>;
 };
 
 const TASK_FILE_PATTERN = /\.(m|c)?(t|j)s$/;
@@ -72,6 +73,10 @@ export async function boot(config: BootConfig) {
         figlet.textSync(config.appName, { font: 'Star Wars', horizontalLayout: 'full' }),
       ),
     );
+  }
+
+  if (config.beforeBoot) {
+    await config.beforeBoot();
   }
 
   if (task && typeof task === 'string') {
