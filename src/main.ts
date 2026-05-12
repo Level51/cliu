@@ -10,6 +10,7 @@ type BootConfig = {
   appName: string;
   basePath: string;
   beforeBoot?: () => Promise<void>;
+  clearConsoleOnBoot?: boolean; // default: true
 };
 
 const TASK_FILE_PATTERN = /\.(m|c)?(t|j)s$/;
@@ -65,23 +66,33 @@ function pathToModuleHref(filePath: string): string {
 }
 
 export async function boot(config: BootConfig) {
+  const {
+    appName,
+    basePath,
+    beforeBoot,
+    clearConsoleOnBoot = true,
+  } = config;
   const { task } = args;
 
   if (!task) {
+    if (clearConsoleOnBoot) {
+      console.clear();
+    }
+
     console.log(
       chalk.green(
-        figlet.textSync(config.appName, { font: 'Star Wars', horizontalLayout: 'full' }),
+        figlet.textSync(appName, { font: 'Star Wars', horizontalLayout: 'full' }),
       ),
     );
   }
 
-  if (config.beforeBoot) {
-    await config.beforeBoot();
+  if (beforeBoot) {
+    await beforeBoot();
   }
 
   if (task && typeof task === 'string') {
-    await import(pathToModuleHref(`${config.basePath}/${task}`));
+    await import(pathToModuleHref(`${basePath}/${task}`));
   } else {
-    await analyzePath(config.basePath);
+    await analyzePath(basePath);
   }
 }
